@@ -1,0 +1,10 @@
+export const QUESTIONS = Object.freeze([
+  { id: 'objetivo', heading: 'Objetivo', title: 'Qual resultado você quer alcançar?', help: 'Descreva o destino ou a transformação desejada.', example: 'Ex.: criar uma apresentação que ajude gestores a aprovar o projeto.' },
+  { id: 'criterios', heading: 'Critérios de sucesso', title: 'Como saberemos que a resposta ficou boa?', help: 'Use sinais verificáveis de qualidade.', example: 'Ex.: caber em 10 minutos e terminar com três decisões claras.' },
+  { id: 'contexto', heading: 'Contexto', title: 'Que informações de fundo a IA precisa conhecer?', help: 'Inclua somente o que influencia o resultado.', example: 'Ex.: o projeto está na fase piloto e ainda não possui dados anuais.' },
+  { id: 'restricoes', heading: 'Restrições', title: 'Quais limites são inegociáveis?', help: 'Informe prazos, proibições, fontes ou limites de escopo.', example: 'Ex.: não ultrapassar 800 palavras nem usar dados sem fonte.' },
+  { id: 'colaboracao', heading: 'Personalidade e estilo de colaboração', title: 'Como a IA deve se comportar e colaborar?', help: 'Defina o tom e quando ela pode supor ou deve perguntar.', example: 'Ex.: seja direto; suponha detalhes reversíveis e pergunte antes de decisões importantes.' },
+  { id: 'publicoFormato', heading: 'Público e formato', title: 'Para quem é a resposta e em qual formato?', help: 'Defina público, nível de conhecimento e forma de entrega.', example: 'Ex.: gestores não técnicos; texto simples com resumo e cinco tópicos.' },
+  { id: 'parada', heading: 'Condições de parada e incertezas', title: 'Quando a IA deve parar e como deve lidar com o que não sabe?', help: 'Evite divagação e informações inventadas.', example: 'Ex.: pare ao cobrir os critérios; declare lacunas e não estime números ausentes.' },
+  { id: 'verificacao', heading: 'Verificação antes da entrega', title: 'O que a IA deve revisar antes de responder?', help: 'Liste as verificações finais indispensáveis.', example: 'Ex.: conferir público, formato, fontes, limite de tamanho e todas as restrições.' },
+].map((question) => Object.freeze(question)))
