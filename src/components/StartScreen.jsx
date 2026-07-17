@@ -1,8 +1,17 @@
+import { HistoryIcon } from './Icons'
+
 function Header({ showHistory, onShowHistory }) {
   return (
     <header className="app-header">
-      <span className="brand">Fazedor de Prompt</span>
-      {showHistory ? <button onClick={onShowHistory}>Histórico</button> : null}
+      <div className="header-inner">
+        <span className="brand">Fazedor de Prompt</span>
+        {showHistory ? (
+          <button className="header-action" onClick={onShowHistory}>
+            <HistoryIcon />
+            Histórico
+          </button>
+        ) : null}
+      </div>
     </header>
   )
 }
@@ -20,7 +29,7 @@ export default function StartScreen({
       <Header showHistory={historyAvailable} onShowHistory={onShowHistory} />
       <main className="content start-screen">
         <h1>Transforme sua ideia em um prompt claro</h1>
-        <p>Cole seu pedido inicial. Depois, responda uma pergunta por vez.</p>
+        <p className="intro-copy">Cole seu pedido inicial. Depois, responda uma pergunta por vez.</p>
         <label htmlFor="initial-idea">Sua ideia</label>
         <textarea
           id="initial-idea"

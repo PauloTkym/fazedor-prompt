@@ -1,3 +1,5 @@
+import { CopyIcon, TrashIcon } from './Icons'
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR').format(new Date(value))
 }
@@ -14,7 +16,9 @@ export default function HistoryScreen({
   return (
     <div className="app-shell">
       <header className="app-header">
-        <span className="brand">Fazedor de Prompt</span>
+        <div className="header-inner">
+          <span className="brand">Fazedor de Prompt</span>
+        </div>
       </header>
       <main className="content history-screen">
         <div className="screen-heading">
@@ -32,8 +36,14 @@ export default function HistoryScreen({
                   </div>
                   <div className="history-actions">
                     <button onClick={() => onOpen(record)}>Abrir</button>
-                    <button onClick={() => onCopy(record.prompt)}>Copiar</button>
-                    <button onClick={() => onRemove(record.id)}>Excluir</button>
+                    <button onClick={() => onCopy(record.prompt)}>
+                      <CopyIcon />
+                      Copiar
+                    </button>
+                    <button className="danger-button" onClick={() => onRemove(record.id)}>
+                      <TrashIcon />
+                      Excluir
+                    </button>
                   </div>
                 </li>
               ))}
