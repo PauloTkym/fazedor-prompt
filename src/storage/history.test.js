@@ -122,7 +122,12 @@ describe('rascunho local', () => {
   it('salva e restaura um rascunho válido', () => {
     const draft = {
       initialIdea: 'Criar apresentação',
-      answers: { objetivo: 'Explicar o produto', criterios: '' },
+      answers: {
+        objetivo: 'Explicar o produto',
+        criterios: 'Ser claro e verificável',
+        contexto: 'Projeto em fase piloto',
+        restricoes: 'Não inventar dados',
+      },
       step: 4,
     }
 
@@ -139,6 +144,7 @@ describe('rascunho local', () => {
     ['ideia vazia', JSON.stringify({ initialIdea: '  ', answers: {}, step: 0 })],
     ['resposta não textual', JSON.stringify({ initialIdea: 'Ideia', answers: { objetivo: 42 }, step: 0 })],
     ['chave desconhecida', JSON.stringify({ initialIdea: 'Ideia', answers: { extra: 'valor' }, step: 0 })],
+    ['etapa avançada sem respostas anteriores', JSON.stringify({ initialIdea: 'Ideia', answers: {}, step: 7 })],
   ])('retorna null para %s', (_, storedValue) => {
     storage.setItem(DRAFT_KEY, storedValue)
 

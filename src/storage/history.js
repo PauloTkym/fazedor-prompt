@@ -54,7 +54,8 @@ function isValidDraft(draft) {
     hasOnlyKnownStringAnswers(draft.answers) &&
     Number.isInteger(draft.step) &&
     draft.step >= 0 &&
-    draft.step <= 7
+    draft.step <= 7 &&
+    QUESTION_IDS.slice(0, draft.step).every((id) => isNonEmptyString(draft.answers[id]))
   )
 }
 
