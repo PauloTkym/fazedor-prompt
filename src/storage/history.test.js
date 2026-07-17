@@ -9,6 +9,7 @@ import {
   saveDraft,
   savePrompt,
 } from './history.js'
+import { QUESTIONS } from '../domain/questions.js'
 
 const HISTORY_KEY = 'fazedor-prompt:history:v1'
 const DRAFT_KEY = 'fazedor-prompt:draft:v1'
@@ -31,12 +32,14 @@ class MapStorage {
   }
 }
 
+const completeAnswers = Object.fromEntries(QUESTIONS.map(({ id }) => [id, `Resposta para ${id}`]))
+
 const record = {
   id: 'prompt-1',
   title: 'Apresentação',
   createdAt: '2026-07-17T12:00:00.000Z',
   initialIdea: 'Criar apresentação',
-  answers: { objetivo: 'Criar uma apresentação clara' },
+  answers: completeAnswers,
   prompt: 'Texto final',
 }
 
@@ -86,6 +89,10 @@ describe('histórico local', () => {
     ['JSON inválido', '{'],
     ['valor não-array', JSON.stringify({})],
     ['registro malformado', JSON.stringify([{ ...record, prompt: '' }])],
+    ['data inválida', JSON.stringify([{ ...record, createdAt: 'ontem' }])],
+    ['respostas ausentes', JSON.stringify([{ ...record, answers: {} }])],
+    ['resposta não textual', JSON.stringify([{ ...record, answers: { ...completeAnswers, objetivo: 42 } }])],
+    ['resposta desconhecida', JSON.stringify([{ ...record, answers: { ...completeAnswers, extra: 'não' } }])],
   ])('retorna lista vazia para %s', (_, storedValue) => {
     storage.setItem(HISTORY_KEY, storedValue)
 
@@ -96,6 +103,12 @@ describe('histórico local', () => {
     expect(() => savePrompt({ ...record, answers: null }, storage)).toThrow(
       new Error('Prompt inválido.'),
     )
+  })
+
+  it('rejeita data inválida e respostas completas incompatíveis ao salvar', () => {
+    expect(() => savePrompt({ ...record, createdAt: 'data inválida' }, storage)).toThrow('Prompt inválido.')
+    expect(() => savePrompt({ ...record, answers: { ...completeAnswers, objetivo: null } }, storage)).toThrow('Prompt inválido.')
+    expect(() => savePrompt({ ...record, answers: { objetivo: 'apenas uma' } }, storage)).toThrow('Prompt inválido.')
   })
 })
 
@@ -109,7 +122,7 @@ describe('rascunho local', () => {
   it('salva e restaura um rascunho válido', () => {
     const draft = {
       initialIdea: 'Criar apresentação',
-      answers: { objetivo: 'Explicar o produto' },
+      answers: { objetivo: 'Explicar o produto', criterios: '' },
       step: 4,
     }
 
@@ -123,6 +136,9 @@ describe('rascunho local', () => {
     ['valor não-objeto', JSON.stringify([])],
     ['answers não-objeto', JSON.stringify({ initialIdea: '', answers: null, step: 0 })],
     ['step fora do intervalo', JSON.stringify({ initialIdea: '', answers: {}, step: 8 })],
+    ['ideia vazia', JSON.stringify({ initialIdea: '  ', answers: {}, step: 0 })],
+    ['resposta não textual', JSON.stringify({ initialIdea: 'Ideia', answers: { objetivo: 42 }, step: 0 })],
+    ['chave desconhecida', JSON.stringify({ initialIdea: 'Ideia', answers: { extra: 'valor' }, step: 0 })],
   ])('retorna null para %s', (_, storedValue) => {
     storage.setItem(DRAFT_KEY, storedValue)
 

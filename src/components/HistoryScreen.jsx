@@ -36,7 +36,7 @@ export default function HistoryScreen({
                   </div>
                   <div className="history-actions">
                     <button onClick={() => onOpen(record)}>Abrir</button>
-                    <button onClick={() => onCopy(record.prompt)}>
+                    <button onClick={() => onCopy(record)}>
                       <CopyIcon />
                       Copiar
                     </button>

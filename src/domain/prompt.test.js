@@ -22,6 +22,11 @@ describe('perguntas do roteiro', () => {
     expect(QUESTIONS).toEqual(expectedQuestions)
     expect(new Set(QUESTIONS.map(({ id }) => id)).size).toBe(8)
   })
+
+  it('mantém o roteiro e cada pergunta profundamente imutáveis', () => {
+    expect(Object.isFrozen(QUESTIONS)).toBe(true)
+    expect(QUESTIONS.every((question) => Object.isFrozen(question))).toBe(true)
+  })
 })
 
 describe('regras de preenchimento', () => {
@@ -36,12 +41,22 @@ describe('regras de preenchimento', () => {
 })
 
 describe('montagem do prompt', () => {
-  it('preserva a ideia e inclui os oito títulos uma vez e na ordem', () => {
+  it('renderiza os oito blocos uma vez na ordem literal do contrato', () => {
     const result = buildPrompt('Criar uma apresentação sobre segurança.', answers)
-    const headings = expectedQuestions.map(({ heading }) => `## ${heading}`)
+    const headings = [
+      '## Objetivo',
+      '## Contexto',
+      '## Critérios de sucesso',
+      '## Restrições',
+      '## Personalidade e estilo de colaboração',
+      '## Público e formato',
+      '## Condições de parada e incertezas',
+      '## Verificação antes da entrega',
+    ]
     const lines = result.split('\n')
 
-    expect(result).toContain('## Contexto inicial\nCriar uma apresentação sobre segurança.')
+    expect(result).toContain('## Contexto\nPedido inicial: Criar uma apresentação sobre segurança.')
+    expect(result).toContain(answers.contexto)
     for (const heading of headings) {
       expect(lines.filter((line) => line === heading)).toHaveLength(1)
     }
@@ -72,7 +87,7 @@ describe('montagem do prompt', () => {
     const result = buildPrompt(multilineIdea, { ...answers, contexto: multilineAnswer })
 
     expect(result).toContain(multilineIdea)
-    expect(result).toContain(`## Contexto\n${multilineAnswer}`)
+    expect(result).toContain(`Pedido inicial: ${multilineIdea}\n\n${multilineAnswer}`)
   })
 
   it('orienta autonomia no início e verificação responsável no fechamento', () => {

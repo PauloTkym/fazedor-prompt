@@ -7,4 +7,4 @@ export const QUESTIONS = Object.freeze([
   { id: 'publicoFormato', heading: 'Público e formato', title: 'Para quem é a resposta e em qual formato?', help: 'Defina público, nível de conhecimento e forma de entrega.', example: 'Ex.: gestores não técnicos; texto simples com resumo e cinco tópicos.' },
   { id: 'parada', heading: 'Condições de parada e incertezas', title: 'Quando a IA deve parar e como deve lidar com o que não sabe?', help: 'Evite divagação e informações inventadas.', example: 'Ex.: pare ao cobrir os critérios; declare lacunas e não estime números ausentes.' },
   { id: 'verificacao', heading: 'Verificação antes da entrega', title: 'O que a IA deve revisar antes de responder?', help: 'Liste as verificações finais indispensáveis.', example: 'Ex.: conferir público, formato, fontes, limite de tamanho e todas as restrições.' },
-])
+].map((question) => Object.freeze(question)))

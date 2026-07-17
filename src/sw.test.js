@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import vm from 'node:vm'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 const workerSource = readFileSync(resolve('public/sw.js'), 'utf8')
 
@@ -22,6 +22,21 @@ function loadWorker({ caches, fetch = () => Promise.reject(new Error('unexpected
 }
 
 describe('service worker', () => {
+  test('precacheia no install o HTML e os assets com hash fornecidos pelo build', async () => {
+    const addAll = vi.fn(() => Promise.resolve())
+    const expected = ['/', '/index.html', '/assets/index-abc123.js', '/assets/index-def456.css']
+    const handlers = loadWorker({
+      caches: { open: () => Promise.resolve({ addAll }) },
+      overrides: { __PRECACHE_MANIFEST__: expected },
+    })
+    let installPromise
+
+    handlers.install({ waitUntil: (promise) => { installPromise = promise } })
+    await installPromise
+
+    expect(addAll).toHaveBeenCalledWith(expected)
+  })
+
   test('mantém a instalação pendente até skipWaiting concluir', async () => {
     let skipCompleted = false
     const handlers = loadWorker({

@@ -1,6 +1,10 @@
+import { QUESTIONS } from '../domain/questions.js'
+
 const HISTORY_KEY = 'fazedor-prompt:history:v1'
 const DRAFT_KEY = 'fazedor-prompt:draft:v1'
 const HISTORY_LIMIT = 50
+const QUESTION_IDS = QUESTIONS.map(({ id }) => id)
+const QUESTION_ID_SET = new Set(QUESTION_IDS)
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -10,14 +14,35 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
 
+function hasOnlyKnownStringAnswers(answers) {
+  return (
+    isObject(answers) &&
+    Object.entries(answers).every(
+      ([id, value]) => QUESTION_ID_SET.has(id) && typeof value === 'string',
+    )
+  )
+}
+
+function hasAllCompletedAnswers(answers) {
+  return (
+    hasOnlyKnownStringAnswers(answers) &&
+    Object.keys(answers).length === QUESTION_IDS.length &&
+    QUESTION_IDS.every((id) => isNonEmptyString(answers[id]))
+  )
+}
+
+function isValidDate(value) {
+  return isNonEmptyString(value) && !Number.isNaN(Date.parse(value))
+}
+
 function isValidRecord(record) {
   return (
     isObject(record) &&
     isNonEmptyString(record.id) &&
     isNonEmptyString(record.title) &&
-    isNonEmptyString(record.createdAt) &&
+    isValidDate(record.createdAt) &&
     isNonEmptyString(record.initialIdea) &&
-    isObject(record.answers) &&
+    hasAllCompletedAnswers(record.answers) &&
     isNonEmptyString(record.prompt)
   )
 }
@@ -25,8 +50,8 @@ function isValidRecord(record) {
 function isValidDraft(draft) {
   return (
     isObject(draft) &&
-    typeof draft.initialIdea === 'string' &&
-    isObject(draft.answers) &&
+    isNonEmptyString(draft.initialIdea) &&
+    hasOnlyKnownStringAnswers(draft.answers) &&
     Number.isInteger(draft.step) &&
     draft.step >= 0 &&
     draft.step <= 7

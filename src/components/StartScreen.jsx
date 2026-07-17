@@ -36,8 +36,10 @@ export default function StartScreen({
           value={initialIdea}
           onChange={(event) => onIdeaChange(event.target.value)}
           rows={7}
+          aria-invalid={fieldError ? 'true' : undefined}
+          aria-describedby={fieldError ? 'initial-idea-error' : undefined}
         />
-        {fieldError ? <p role="alert" className="field-feedback error">{fieldError}</p> : null}
+        {fieldError ? <p id="initial-idea-error" role="alert" className="field-feedback error">{fieldError}</p> : null}
         <button className="primary-button" onClick={onStart}>Começar</button>
       </main>
     </div>

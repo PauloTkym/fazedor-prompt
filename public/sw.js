@@ -1,5 +1,5 @@
 const CACHE_NAME = 'fazedor-prompt-v1'
-const APP_SHELL = ['/', '/index.html']
+const APP_SHELL = self.__PRECACHE_MANIFEST__ || ['/', '/index.html']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -80,7 +80,23 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Começar' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Escreva sua ideia antes de começar.')
+    expect(screen.getByLabelText('Sua ideia')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Sua ideia')).toHaveAttribute('aria-describedby', 'initial-idea-error')
+    expect(screen.getByRole('alert')).toHaveAttribute('id', 'initial-idea-error')
     expect(screen.getByRole('heading', { name: 'Transforme sua ideia em um prompt claro' })).toBeInTheDocument()
+  })
+
+  test('associa o erro de resposta vazia ao campo do wizard', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await startWizard(user)
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    const field = screen.getByLabelText('Sua resposta')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveAttribute('aria-describedby', 'answer-example answer-error')
+    expect(screen.getByRole('alert')).toHaveAttribute('id', 'answer-error')
   })
 
   test('percorre as oito perguntas e gera o prompt final', async () => {
@@ -120,6 +136,19 @@ describe('App', () => {
       'Sua resposta está curta. Quer detalhar um pouco mais?',
     )
     expect(screen.getByRole('button', { name: 'Continuar mesmo assim' })).toHaveFocus()
+  })
+
+  test('devolve o foco à resposta quando a pessoa escolhe detalhar', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await startWizard(user)
+    const field = screen.getByLabelText('Sua resposta')
+    await user.type(field, 'Resposta curta')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    await user.click(screen.getByRole('button', { name: 'Quero detalhar' }))
+
+    expect(field).toHaveFocus()
   })
 
   test('preserva a resposta ao voltar para uma pergunta anterior', async () => {
@@ -206,7 +235,7 @@ describe('App', () => {
     expect(idFactory).toHaveBeenCalledTimes(1)
   })
 
-  test('orienta abrir o prompt quando a cópia falha no histórico', async () => {
+  test('abre e seleciona o prompt para cópia manual quando o clipboard falha no histórico', async () => {
     const user = userEvent.setup()
     const clipboard = { writeText: vi.fn().mockRejectedValue(new Error('indisponível')) }
     renderApp({ storage: historyStorage(), clipboard })
@@ -214,10 +243,12 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Copiar' }))
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Não foi possível copiar automaticamente. Abra o prompt e tente novamente.',
-    )
-    expect(screen.getByRole('status')).not.toHaveTextContent('Ctrl+C')
+    const promptField = screen.getByLabelText('Prompt final')
+    expect(screen.getByRole('heading', { name: 'Seu prompt está pronto' })).toBeInTheDocument()
+    expect(promptField).toHaveFocus()
+    expect(promptField.selectionStart).toBe(0)
+    expect(promptField.selectionEnd).toBe(promptField.value.length)
+    expect(screen.getByRole('status')).toHaveTextContent('Não foi possível copiar automaticamente. Use Ctrl+C.')
   })
 
   test('preserva exclusão cancelada e remove quando confirmada', async () => {

@@ -16,10 +16,16 @@ export default function WizardScreen({
 }) {
   const questionNumber = step + 1
   const confirmShortRef = useRef(null)
+  const answerRef = useRef(null)
 
   useEffect(() => {
     if (shortWarning) confirmShortRef.current?.focus()
   }, [shortWarning])
+
+  function handleDetailShort() {
+    onDetailShort()
+    answerRef.current?.focus()
+  }
 
   return (
     <div className="app-shell">
@@ -42,18 +48,20 @@ export default function WizardScreen({
         <label className="visually-hidden" htmlFor="answer">Sua resposta</label>
         <textarea
           id="answer"
+          ref={answerRef}
           value={answer}
           onChange={(event) => onAnswerChange(event.target.value)}
           rows={7}
-          aria-describedby="answer-example"
+          aria-invalid={fieldError ? 'true' : undefined}
+          aria-describedby={fieldError ? 'answer-example answer-error' : 'answer-example'}
         />
         <p id="answer-example" className="example">{question.example}</p>
-        {fieldError ? <p role="alert" className="field-feedback error">{fieldError}</p> : null}
+        {fieldError ? <p id="answer-error" role="alert" className="field-feedback error">{fieldError}</p> : null}
         {shortWarning ? (
           <div className="short-warning" role="alert" aria-live="assertive" aria-atomic="true">
             <p>Sua resposta está curta. Quer detalhar um pouco mais?</p>
             <div className="warning-actions">
-              <button onClick={onDetailShort}>Quero detalhar</button>
+              <button onClick={handleDetailShort}>Quero detalhar</button>
               <button ref={confirmShortRef} className="primary-button" onClick={onConfirmShort}>
                 Continuar mesmo assim
               </button>

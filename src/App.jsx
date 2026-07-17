@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { QUESTIONS } from './domain/questions'
 import { buildPrompt, isBlank, isShort } from './domain/prompt'
 import {
@@ -35,6 +35,14 @@ export default function App({
   const [copyState, setCopyState] = useState('')
   const [savedRecordId, setSavedRecordId] = useState(null)
   const promptRef = useRef(null)
+  const focusPromptAfterRender = useRef(false)
+
+  useEffect(() => {
+    if (view !== 'result' || !focusPromptAfterRender.current) return
+    focusPromptAfterRender.current = false
+    promptRef.current?.focus()
+    promptRef.current?.select()
+  }, [view, prompt])
 
   const currentQuestion = QUESTIONS[step]
   const currentAnswer = answers[currentQuestion?.id] ?? ''
@@ -163,6 +171,21 @@ export default function App({
     setView('result')
   }
 
+  async function copyHistoryRecord(record) {
+    try {
+      await clipboard.writeText(record.prompt)
+      setCopyState('Prompt copiado.')
+    } catch {
+      setInitialIdea(record.initialIdea)
+      setAnswers(record.answers)
+      setPrompt(record.prompt)
+      setSavedRecordId(record.id)
+      focusPromptAfterRender.current = true
+      setCopyState('Não foi possível copiar automaticamente. Use Ctrl+C.')
+      setView('result')
+    }
+  }
+
   function removeRecord(id) {
     if (!confirmAction('Excluir este prompt?')) return
     setHistory(deletePrompt(id, storage))
@@ -237,7 +260,7 @@ export default function App({
         copyState={copyState}
         onBack={() => setView(previousView === 'history' ? 'start' : previousView)}
         onOpen={openRecord}
-        onCopy={(recordPrompt) => copyText(recordPrompt)}
+        onCopy={copyHistoryRecord}
         onRemove={removeRecord}
         onClear={clearAllHistory}
       />
