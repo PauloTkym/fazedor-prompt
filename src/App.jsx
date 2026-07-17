@@ -110,7 +110,7 @@ export default function App({
 
   function finishWizard(finalAnswers = answers) {
     setPrompt(buildPrompt(initialIdea, finalAnswers))
-    setSavedRecordId(null)
+    setCopyState('')
     clearDraft(storage)
     setView('result')
   }
@@ -124,7 +124,11 @@ export default function App({
         promptRef.current?.focus()
         promptRef.current?.select()
       }
-      setCopyState('Não foi possível copiar automaticamente. Use Ctrl+C.')
+      setCopyState(
+        fallbackToPrompt
+          ? 'Não foi possível copiar automaticamente. Use Ctrl+C.'
+          : 'Não foi possível copiar automaticamente. Abra o prompt e tente novamente.',
+      )
     }
   }
 

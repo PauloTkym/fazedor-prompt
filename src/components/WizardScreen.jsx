@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Header } from './StartScreen'
 
 export default function WizardScreen({
@@ -14,6 +15,11 @@ export default function WizardScreen({
   onShowHistory,
 }) {
   const questionNumber = step + 1
+  const confirmShortRef = useRef(null)
+
+  useEffect(() => {
+    if (shortWarning) confirmShortRef.current?.focus()
+  }, [shortWarning])
 
   return (
     <div className="app-shell">
@@ -44,11 +50,13 @@ export default function WizardScreen({
         <p id="answer-example" className="example">{question.example}</p>
         {fieldError ? <p role="alert" className="field-feedback error">{fieldError}</p> : null}
         {shortWarning ? (
-          <div className="short-warning">
+          <div className="short-warning" role="alert" aria-live="assertive" aria-atomic="true">
             <p>Sua resposta está curta. Quer detalhar um pouco mais?</p>
             <div className="warning-actions">
               <button onClick={onDetailShort}>Quero detalhar</button>
-              <button className="primary-button" onClick={onConfirmShort}>Continuar mesmo assim</button>
+              <button ref={confirmShortRef} className="primary-button" onClick={onConfirmShort}>
+                Continuar mesmo assim
+              </button>
             </div>
           </div>
         ) : null}

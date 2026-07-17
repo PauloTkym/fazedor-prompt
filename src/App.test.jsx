@@ -40,18 +40,19 @@ function renderApp(overrides = {}) {
   const storage = overrides.storage ?? new MapStorage()
   const clipboard = overrides.clipboard ?? { writeText: vi.fn().mockResolvedValue() }
   const confirmAction = overrides.confirmAction ?? vi.fn(() => true)
+  const idFactory = overrides.idFactory ?? vi.fn(() => 'prompt-1')
 
   render(
     <App
       storage={storage}
       clipboard={clipboard}
-      idFactory={() => 'prompt-1'}
+      idFactory={idFactory}
       now={() => '2026-07-17T12:00:00.000Z'}
       confirmAction={confirmAction}
     />,
   )
 
-  return { storage, clipboard, confirmAction }
+  return { storage, clipboard, confirmAction, idFactory }
 }
 
 async function startWizard(user, idea = 'Preciso apresentar um novo projeto ao conselho.') {
@@ -105,6 +106,20 @@ describe('App', () => {
     expect(screen.getByText('Sua resposta está curta. Quer detalhar um pouco mais?')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Continuar mesmo assim' }))
     expect(screen.getByText('Pergunta 2 de 8')).toBeInTheDocument()
+  })
+
+  test('anuncia o aviso de resposta curta e move o foco para a confirmação', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await startWizard(user)
+
+    await user.type(screen.getByLabelText('Sua resposta'), 'Resposta curta')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Sua resposta está curta. Quer detalhar um pouco mais?',
+    )
+    expect(screen.getByRole('button', { name: 'Continuar mesmo assim' })).toHaveFocus()
   })
 
   test('preserva a resposta ao voltar para uma pergunta anterior', async () => {
@@ -164,6 +179,45 @@ describe('App', () => {
     expect(item).toHaveTextContent('17/07/2026')
     await user.click(within(item).getByRole('button', { name: 'Abrir' }))
     expect(screen.getByRole('heading', { name: 'Seu prompt está pronto' })).toBeInTheDocument()
+  })
+
+  test('edita um registro salvo e atualiza o mesmo ID sem feedback antigo', async () => {
+    const user = userEvent.setup()
+    const idFactory = vi.fn(() => 'prompt-1')
+    const { storage } = renderApp({ idFactory })
+    await startWizard(user)
+    await answerQuestions(user)
+    await user.click(screen.getByRole('button', { name: 'Salvar no histórico' }))
+
+    await user.click(screen.getByRole('button', { name: 'Editar respostas' }))
+    fireEvent.change(screen.getByLabelText('Sua resposta'), {
+      target: { value: 'Objetivo revisado com detalhes suficientes para aprovação.' },
+    })
+    for (let index = 0; index < detailedAnswers.length; index += 1) {
+      await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    }
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Salvar no histórico' }))
+    await user.click(screen.getByRole('button', { name: 'Histórico' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(JSON.parse(storage.getItem('fazedor-prompt:history:v1'))[0].id).toBe('prompt-1')
+    expect(idFactory).toHaveBeenCalledTimes(1)
+  })
+
+  test('orienta abrir o prompt quando a cópia falha no histórico', async () => {
+    const user = userEvent.setup()
+    const clipboard = { writeText: vi.fn().mockRejectedValue(new Error('indisponível')) }
+    renderApp({ storage: historyStorage(), clipboard })
+    await user.click(screen.getByRole('button', { name: 'Histórico' }))
+
+    await user.click(screen.getByRole('button', { name: 'Copiar' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Não foi possível copiar automaticamente. Abra o prompt e tente novamente.',
+    )
+    expect(screen.getByRole('status')).not.toHaveTextContent('Ctrl+C')
   })
 
   test('preserva exclusão cancelada e remove quando confirmada', async () => {
