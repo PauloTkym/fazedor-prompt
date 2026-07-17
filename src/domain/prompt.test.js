@@ -59,6 +59,13 @@ describe('montagem do prompt', () => {
     }
   })
 
+  it('recusa um conjunto de respostas ausente ou nulo com a mensagem de validação', () => {
+    const message = 'Preencha todas as respostas antes de gerar o prompt.'
+
+    expect(() => buildPrompt('Ideia válida')).toThrow(message)
+    expect(() => buildPrompt('Ideia válida', null)).toThrow(message)
+  })
+
   it('preserva conteúdo multilinha e acentuado do usuário', () => {
     const multilineIdea = 'Criar síntese sobre inovação.\nCom ênfase em inclusão.'
     const multilineAnswer = 'Primeira linha com ação.\nSegunda linha: avaliação crítica.'

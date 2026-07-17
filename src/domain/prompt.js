@@ -4,7 +4,7 @@ export const isBlank = (value = '') => value.trim().length === 0
 export const isShort = (value = '') => value.trim().length < 24
 
 export function buildPrompt(initialIdea, answers) {
-  if (isBlank(initialIdea) || QUESTIONS.some(({ id }) => isBlank(answers[id]))) {
+  if (isBlank(initialIdea) || QUESTIONS.some(({ id }) => isBlank(answers?.[id]))) {
     throw new Error('Preencha todas as respostas antes de gerar o prompt.')
   }
 
